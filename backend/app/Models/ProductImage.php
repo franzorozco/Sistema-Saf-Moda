@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Support\StoragePath;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -29,7 +29,32 @@ class ProductImage extends Model
 
 	protected $appends = [
 		'filename',
+		'object_key',
 	];
+
+	public function getObjectKeyAttribute(): string
+	{
+		$raw = trim((string) ($this->attributes['image_url'] ?? ''));
+		if ($raw === '') {
+			return '';
+		}
+
+		if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+			$publicBase = rtrim((string) config('storage_paths.public_url', ''), '/');
+			if ($publicBase !== '' && str_starts_with($raw, $publicBase . '/')) {
+				return ltrim(substr($raw, strlen($publicBase . '/')), '/');
+			}
+			return $raw;
+		}
+
+		if (str_contains($raw, '/')) {
+			return ltrim($raw, '/');
+		}
+
+		$storageKey = $this->variant_id ? StoragePath::PRODUCT_VARIANTS : StoragePath::PRODUCTS;
+
+		return StoragePath::objectKey($storageKey, $raw);
+	}
 
 	public function getImageUrlAttribute($value): string
 	{
@@ -39,6 +64,15 @@ class ProductImage extends Model
 
 		if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
 			return $value;
+		}
+
+		if (str_contains($value, '/')) {
+			$cleanKey = ltrim($value, '/');
+			$baseUrl = rtrim((string) config('storage_paths.public_url', ''), '/');
+			if ($baseUrl !== '') {
+				return "{$baseUrl}/{$cleanKey}";
+			}
+			return Storage::disk('public')->url($cleanKey);
 		}
 
 		$storageKey = $this->variant_id ? StoragePath::PRODUCT_VARIANTS : StoragePath::PRODUCTS;

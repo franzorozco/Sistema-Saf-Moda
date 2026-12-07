@@ -57,9 +57,11 @@ class Branch extends Model
 	protected $table = 'branches';
 
 	protected $casts = [
+		'manager_employee_id' => 'int',
+		'phones' => 'array',
 		'is_main' => 'bool',
 		'is_active' => 'bool',
-		'opened_at' => 'datetime'
+		'opened_at' => 'date:Y-m-d'
 	];
 
 	protected $fillable = [
@@ -70,12 +72,38 @@ class Branch extends Model
 		'state_province',
 		'city',
 		'address_line',
+		'business_hours',
+		'maps_url',
+		'notes',
 		'phone',
+		'whatsapp',
+		'phones',
 		'email',
+		'manager_employee_id',
 		'is_main',
 		'is_active',
 		'opened_at'
 	];
+
+	public function images()
+	{
+		return $this->hasMany(BranchImage::class)
+			->orderBy('sort_order')
+			->orderByDesc('is_primary')
+			->orderBy('id');
+	}
+
+	public function managers()
+	{
+		return $this->hasMany(BranchManager::class)
+			->orderByDesc('is_primary')
+			->orderBy('id');
+	}
+
+	public function manager_employee()
+	{
+		return $this->belongsTo(Employee::class, 'manager_employee_id');
+	}
 
 	public function warehouses()
 	{

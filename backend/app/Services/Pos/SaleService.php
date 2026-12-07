@@ -4,17 +4,24 @@ namespace App\Services\Pos;
 
 use App\Models\AuditLog;
 use App\Models\CashRegisterSession;
+use App\Models\Coupon;
+use App\Models\CouponRedemption;
 use App\Models\Customer;
+use App\Models\Discount;
 use App\Models\Employee;
 use App\Models\EmployeeCommission;
+use App\Models\GiftCard;
+use App\Models\GiftCardTransaction;
 use App\Models\Inventory;
 use App\Models\LoyaltyTransaction;
 use App\Models\PaymentMethod;
 use App\Models\ProductVariant;
 use App\Models\Sale;
+use App\Models\SaleDiscount;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\Warehouse;
+use App\Services\Admin\DiscountEngineService;
 use App\Services\Admin\InventoryService;
 use App\Support\CodeGenerator;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +30,8 @@ use Illuminate\Validation\ValidationException;
 class SaleService
 {
     public function __construct(
-        private readonly InventoryService $inventoryService
+        private readonly InventoryService $inventoryService,
+        private readonly DiscountEngineService $discountEngine
     ) {
     }
 
@@ -113,6 +121,34 @@ class SaleService
             }
 
             $globalDiscount = round(max(0.0, (float) ($payload['discount_total'] ?? 0)), 2);
+
+            // Evaluar cupón / promociones si llega coupon_code
+            $appliedDiscountsData = [];
+            $couponCodeInput = !empty($payload['coupon_code']) ? trim((string) $payload['coupon_code']) : null;
+            if ($couponCodeInput !== null) {
+                $eval = $this->discountEngine->evaluate([
+                    'branch_id' => $branchId,
+                    'customer_id' => $customer?->id,
+                    'coupon_code' => $couponCodeInput,
+                    'items' => array_map(fn ($ln) => [
+                        'variant_id' => $ln['variant']->id,
+                        'quantity' => $ln['quantity'],
+                        'unit_price' => $ln['unit_price'],
+                    ], $preparedLines),
+                ]);
+
+                if (empty($eval['coupon']) || !$eval['coupon']['valid']) {
+                    $reason = $eval['coupon']['reason'] ?? 'Cupón inválido o no aplicable.';
+                    throw ValidationException::withMessages(['coupon_code' => [$reason]]);
+                }
+
+                $appliedDiscountsData = $eval['applied'] ?? [];
+                $engineDiscount = round((float) ($eval['total_discount'] ?? 0), 2);
+                if ($engineDiscount > $globalDiscount) {
+                    $globalDiscount = $engineDiscount;
+                }
+            }
+
             $totalDiscount = round($itemDiscountSum + $globalDiscount, 2);
             $totalAmount = max(0.0, round($subtotal - $totalDiscount, 2));
 
@@ -121,6 +157,7 @@ class SaleService
 
             $tenderedTotal = 0.0;
             $storeCreditUsed = 0.0;
+            $giftCardUsage = [];
             $paymentsList = [];
 
             foreach ($payload['payments'] as $pRow) {
@@ -148,13 +185,65 @@ class SaleService
                     $storeCreditUsed += $amt;
                 }
 
+                $giftCardId = null;
+                $refNumber = !empty($pRow['reference_number']) ? trim((string) $pRow['reference_number']) : null;
+
+                if ($pm->method_type === 'gift_card') {
+                    $gcCode = !empty($pRow['gift_card_code'])
+                        ? strtoupper(trim((string) $pRow['gift_card_code']))
+                        : ($refNumber ? strtoupper($refNumber) : null);
+                    $gcIdInput = !empty($pRow['gift_card_id']) ? (int) $pRow['gift_card_id'] : null;
+
+                    if (!$gcIdInput && !$gcCode) {
+                        throw ValidationException::withMessages([
+                            'payments' => ['Ingresa el código de la Gift Card en el campo de referencia o gift_card_code.'],
+                        ]);
+                    }
+
+                    $gcQuery = GiftCard::lockForUpdate();
+                    $gc = $gcIdInput
+                        ? $gcQuery->find($gcIdInput)
+                        : $gcQuery->whereRaw('UPPER(code) = ?', [$gcCode])->first();
+
+                    if (!$gc) {
+                        throw ValidationException::withMessages([
+                            'payments' => ["Gift Card no encontrada ({$gcCode})."],
+                        ]);
+                    }
+                    if ($gc->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'payments' => ["La Gift Card {$gc->code} no está activa (estado: {$gc->status})."],
+                        ]);
+                    }
+                    if ($gc->expires_at && now()->gt($gc->expires_at)) {
+                        throw ValidationException::withMessages([
+                            'payments' => ["La Gift Card {$gc->code} está vencida."],
+                        ]);
+                    }
+
+                    $pendingForCard = ($giftCardUsage[$gc->id]['amount'] ?? 0.0) + $amt;
+                    if ((float) $gc->current_balance + 0.01 < $pendingForCard) {
+                        throw ValidationException::withMessages([
+                            'payments' => ["Saldo insuficiente en Gift Card {$gc->code} (disponible: Bs. {$gc->current_balance})."],
+                        ]);
+                    }
+
+                    $giftCardId = $gc->id;
+                    $refNumber = $refNumber ?: $gc->code;
+                    $giftCardUsage[$gc->id] = [
+                        'card' => $gc,
+                        'amount' => round($pendingForCard, 2),
+                    ];
+                }
+
                 $tenderedTotal = round($tenderedTotal + $amt, 2);
                 $paymentsList[] = [
                     'payment_method_id' => $pmId,
                     'method_type' => $pm->method_type,
                     'method_name' => $pm->name,
                     'amount' => $amt,
-                    'reference_number' => !empty($pRow['reference_number']) ? trim((string) $pRow['reference_number']) : null,
+                    'reference_number' => $refNumber,
+                    'gift_card_id' => $giftCardId,
                 ];
             }
 
@@ -191,6 +280,10 @@ class SaleService
 
             $saleNumber = CodeGenerator::next('sales', 'VTA-', 5, 'sale_number');
 
+            $channel = in_array($payload['sale_channel'] ?? 'pos', ['pos', 'online', 'whatsapp', 'marketplace'], true)
+                ? (string) ($payload['sale_channel'] ?? 'pos')
+                : 'pos';
+
             $sale = Sale::create([
                 'sale_number' => $saleNumber,
                 'branch_id' => $branchId,
@@ -200,7 +293,7 @@ class SaleService
                 'customer_name_snapshot' => mb_substr($customerName, 0, 200),
                 'customer_tax_id_snapshot' => $customerTaxId ? mb_substr($customerTaxId, 0, 50) : null,
                 'seller_employee_id' => $sellerEmployeeId,
-                'sale_channel' => 'pos',
+                'sale_channel' => $channel,
                 'status' => 'completed',
                 'subtotal' => round($subtotal, 2),
                 'discount_total' => $totalDiscount,
@@ -245,8 +338,55 @@ class SaleService
                     'payment_method_id' => $p['payment_method_id'],
                     'amount' => $p['amount'],
                     'reference_number' => $p['reference_number'],
+                    'gift_card_id' => $p['gift_card_id'] ?? null,
                     'paid_at' => now(),
                 ]);
+            }
+
+            // Descontar saldos de Gift Cards utilizadas y registrar GiftCardTransaction
+            foreach ($giftCardUsage as $usage) {
+                $gc = $usage['card'];
+                $usedAmt = $usage['amount'];
+                $newBalance = max(0.0, round((float) $gc->current_balance - $usedAmt, 2));
+                $gc->current_balance = $newBalance;
+                $gc->status = $newBalance <= 0 ? 'depleted' : 'active';
+                $gc->save();
+
+                GiftCardTransaction::create([
+                    'gift_card_id' => $gc->id,
+                    'sale_id' => $sale->id,
+                    'transaction_type' => 'redeem',
+                    'amount_delta' => -$usedAmt,
+                    'balance_after' => $newBalance,
+                ]);
+            }
+
+            // Registrar descuentos de campaña / cupones aplicados
+            foreach ($appliedDiscountsData as $ad) {
+                SaleDiscount::create([
+                    'sale_id' => $sale->id,
+                    'sale_item_id' => null,
+                    'discount_id' => $ad['discount_id'],
+                    'coupon_id' => $ad['coupon_id'] ?? null,
+                    'discount_name_snapshot' => mb_substr((string) $ad['name'], 0, 150),
+                    'discount_type' => $ad['discount_type'],
+                    'discount_value' => $ad['discount_value'],
+                    'applied_amount' => $ad['applied_amount'],
+                ]);
+
+                if (!empty($ad['discount_id'])) {
+                    Discount::where('id', (int) $ad['discount_id'])->increment('times_used');
+                }
+                if (!empty($ad['coupon_id'])) {
+                    Coupon::where('id', (int) $ad['coupon_id'])->increment('times_used');
+                    CouponRedemption::create([
+                        'coupon_id' => (int) $ad['coupon_id'],
+                        'customer_id' => $customer?->id,
+                        'sale_id' => $sale->id,
+                        'discount_amount' => $ad['applied_amount'],
+                        'redeemed_at' => now(),
+                    ]);
+                }
             }
 
             // Puntos de fidelidad (1 punto por cada Bs. 10)
@@ -276,7 +416,7 @@ class SaleService
                         EmployeeCommission::create([
                             'employee_id' => $emp->id,
                             'sale_id' => $sale->id,
-                            'base_amount' => $totalAmount,
+                            'commission_base' => $totalAmount,
                             'commission_rate' => $emp->commission_rate,
                             'commission_amount' => $commAmt,
                             'status' => 'pending',
