@@ -17,10 +17,26 @@ export const productService = {
   deleteVariant: (variantId) =>
     apiClient.delete(`${ENDPOINTS.ADMIN.PRODUCT_VARIANTS}/${variantId}`),
   getImages: (productId) => apiClient.get(`${ENDPOINTS.ADMIN.PRODUCTS}/${productId}/images`),
+  getMediaLibrary: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.search) query.set('search', params.search);
+    if (params.product_id) query.set('product_id', String(params.product_id));
+    const qs = query.toString();
+    return apiClient.get(`${ENDPOINTS.ADMIN.MEDIA_LIBRARY}${qs ? `?${qs}` : ''}`);
+  },
   uploadImage: (productId, formData) =>
     apiClient.postForm(`${ENDPOINTS.ADMIN.PRODUCTS}/${productId}/images`, formData),
-  setPrimaryImage: (imageId) =>
-    apiClient.put(`${ENDPOINTS.ADMIN.PRODUCT_IMAGE_ITEM}/${imageId}/primary`, {}),
-  deleteImage: (imageId) =>
-    apiClient.delete(`${ENDPOINTS.ADMIN.PRODUCT_IMAGE_ITEM}/${imageId}`),
+  assignExistingImage: (productId, payload) =>
+    apiClient.post(`${ENDPOINTS.ADMIN.PRODUCTS}/${productId}/images`, payload),
+  reorderImages: (productId, payload) =>
+    apiClient.put(`${ENDPOINTS.ADMIN.PRODUCTS}/${productId}/images/reorder`, payload),
+  setPrimaryImage: (imageId, payload = {}) =>
+    apiClient.put(`${ENDPOINTS.ADMIN.PRODUCT_IMAGE_ITEM}/${imageId}/primary`, payload),
+  deleteImage: (imageId, params = {}) => {
+    const query = new URLSearchParams();
+    if (params.attribute_id) query.set('attribute_id', String(params.attribute_id));
+    if (params.attribute_value_id) query.set('attribute_value_id', String(params.attribute_value_id));
+    const qs = query.toString();
+    return apiClient.delete(`${ENDPOINTS.ADMIN.PRODUCT_IMAGE_ITEM}/${imageId}${qs ? `?${qs}` : ''}`);
+  },
 };

@@ -1,0 +1,610 @@
+/* =========================================================
+   SAF MODA — MÓDULO DE SUCURSALES (/dashboard/sucursales)
+   ========================================================= */
+
+.br-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.br-view-toggle {
+  display: inline-flex;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 5px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.br-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.78rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.br-view-btn.is-active {
+  background: var(--admin-brown-dark);
+  color: #ffffff;
+}
+
+/* Grid de tarjetas de sucursales */
+.br-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.15rem;
+}
+
+.br-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.br-card:hover {
+  border-color: var(--admin-border-strong);
+  box-shadow: 0 8px 24px rgba(47, 32, 25, 0.06);
+}
+
+.br-card.is-archived {
+  opacity: 0.76;
+  border-style: dashed;
+}
+
+/* Portada fotográfica */
+.br-card-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, var(--admin-surface) 0%, #ede1d2 100%);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.br-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.br-card-cover:hover img {
+  transform: scale(1.03);
+}
+
+.br-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+}
+
+.br-cover-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.br-cover-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.br-pill-main {
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--admin-brown-dark);
+  color: #ffffff;
+}
+
+.br-pill-type {
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--admin-espresso);
+}
+
+.br-pill-photos {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(47, 32, 25, 0.78);
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+
+/* Cuerpo de la tarjeta */
+.br-card-body {
+  padding: 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+}
+
+.br-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.br-card-title {
+  margin: 0.25rem 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--admin-espresso);
+  line-height: 1.15;
+}
+
+.br-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.81rem;
+  color: var(--admin-espresso);
+}
+
+.br-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.38;
+}
+
+.br-info-row svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--admin-brown-dark);
+}
+
+.br-muted {
+  color: var(--admin-muted);
+}
+
+/* Bloques de encargados y teléfonos dentro de la tarjeta */
+.br-subblock {
+  padding: 0.65rem 0.75rem;
+  border-radius: 5px;
+  background: var(--admin-surface-soft);
+  border: 1px solid var(--admin-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.br-subblock-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-muted);
+}
+
+.br-manager-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.br-manager-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.br-manager-name {
+  font-weight: 600;
+  color: var(--admin-espresso);
+}
+
+.br-manager-role {
+  font-size: 0.71rem;
+  color: var(--admin-brown-dark);
+  background: var(--admin-brown-soft);
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.br-phone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.br-phone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 4px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-bg);
+  color: var(--admin-espresso);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.br-phone-chip:hover {
+  border-color: var(--admin-brown-dark);
+  background: var(--admin-brown-soft);
+}
+
+.br-phone-chip.is-wa {
+  border-color: rgba(37, 132, 74, 0.35);
+  color: #1f6b3e;
+  background: rgba(37, 132, 74, 0.06);
+}
+
+.br-phone-chip.is-wa:hover {
+  background: rgba(37, 132, 74, 0.14);
+}
+
+/* Mini KPIs operativos de la tarjeta */
+.br-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--admin-border);
+}
+
+.br-metric-box {
+  text-align: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: 4px;
+  background: var(--admin-surface-soft);
+}
+
+.br-metric-val {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--admin-espresso);
+}
+
+.br-metric-lbl {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--admin-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Pie de acciones de la tarjeta */
+.br-card-footer {
+  padding: 0.75rem 1.05rem;
+  border-top: 1px solid var(--admin-border);
+  background: var(--admin-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.br-card-footer-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   FORMULARIO DE SUCURSAL (TELÉFONOS & ENCARGADOS DINÁMICOS)
+   ========================================================= */
+
+.br-form-section {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.br-form-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.br-form-section-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.br-dynamic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.br-dynamic-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto auto;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.6rem 0.7rem;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+}
+
+.br-manager-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+}
+
+.br-manager-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.br-manager-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+/* =========================================================
+   MODAL DE DETALLE, ALMACENES Y CAJAS POS
+   ========================================================= */
+
+.br-detail-hero {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.br-detail-cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  cursor: zoom-in;
+}
+
+.br-detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.br-detail-thumbs {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.br-detail-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.5px solid var(--admin-border);
+  cursor: pointer;
+  padding: 0;
+  background: var(--admin-surface);
+}
+
+.br-detail-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.br-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.br-detail-card {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.br-detail-card h4 {
+  margin: 0;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.br-inline-form {
+  display: grid;
+  grid-template-columns: 110px 1fr 170px auto;
+  gap: 0.55rem;
+  align-items: end;
+  padding: 0.85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+}
+
+.br-inline-form-cr {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 0.55rem;
+  align-items: end;
+  padding: 0.85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+}
+
+/* Tabla de sucursales: miniatura */
+.br-table-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  display: block;
+}
+
+.br-table-branch-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+/* Skeleton de carga */
+.br-skeleton-card {
+  height: 360px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: br-shimmer 1.35s infinite linear;
+}
+
+.br-skeleton-kpi {
+  height: 82px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: br-shimmer 1.35s infinite linear;
+}
+
+@keyframes br-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 900px) {
+  .br-grid {
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  }
+
+  .br-detail-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .br-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .br-inline-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .br-inline-form-cr {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .br-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .br-dynamic-row {
+    grid-template-columns: 1fr;
+  }
+
+  .br-manager-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .br-inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .br-card-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .br-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .br-card-footer-group {
+    justify-content: space-between;
+  }
+}

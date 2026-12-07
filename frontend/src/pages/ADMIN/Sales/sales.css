@@ -1,0 +1,390 @@
+/* =========================================================
+   SAF MODA — MÓDULO ADMINISTRATIVO DE VENTAS Y FACTURAS
+   ========================================================= */
+
+.sl-date-presets {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.sl-preset-btn {
+  padding: 0.34rem 0.68rem;
+  border-radius: 4px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-bg);
+  color: var(--admin-espresso);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sl-preset-btn:hover {
+  border-color: var(--admin-brown-dark);
+}
+
+.sl-preset-btn.is-active {
+  background: var(--admin-brown-dark);
+  border-color: var(--admin-brown-dark);
+  color: #ffffff;
+}
+
+/* Resumen por método de pago */
+.sl-method-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: var(--admin-surface-soft);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  margin-bottom: 1.1rem;
+}
+
+.sl-method-strip-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-muted);
+  margin-right: 0.35rem;
+}
+
+.sl-method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border-strong);
+  font-size: 0.78rem;
+  color: var(--admin-espresso);
+}
+
+.sl-method-chip strong {
+  color: var(--admin-brown-dark);
+}
+
+/* Badges de estado y canal */
+.sl-badge-completed {
+  background: rgba(37, 132, 74, 0.12);
+  color: #1f6b3e;
+}
+
+.sl-badge-partial {
+  background: rgba(186, 118, 22, 0.14);
+  color: #8a560e;
+}
+
+.sl-badge-refunded {
+  background: rgba(92, 64, 51, 0.14);
+  color: var(--admin-brown-dark);
+}
+
+.sl-badge-cancelled {
+  background: rgba(158, 59, 51, 0.12);
+  color: var(--admin-danger);
+}
+
+.sl-badge-channel {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--admin-brown-soft);
+  color: var(--admin-brown-dark);
+}
+
+.sl-payment-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.sl-payment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--admin-espresso);
+}
+
+.sl-profit-pos {
+  color: #1f6b3e;
+  font-weight: 600;
+}
+
+.sl-profit-neg {
+  color: var(--admin-danger);
+  font-weight: 600;
+}
+
+/* Skeletons */
+.sl-skeleton-kpi {
+  height: 84px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: sl-shimmer 1.35s infinite linear;
+}
+
+.sl-skeleton-row {
+  height: 44px;
+  border-radius: 5px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: sl-shimmer 1.35s infinite linear;
+}
+
+@keyframes sl-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* =========================================================
+   MODAL DE DETALLE DE VENTA Y COMPROBANTE
+   ========================================================= */
+
+.sl-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sl-detail-box {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.81rem;
+}
+
+.sl-detail-box h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.sl-totals-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-left: auto;
+  width: min(320px, 100%);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+}
+
+.sl-total-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--admin-espresso);
+}
+
+.sl-total-line.is-grand {
+  margin-top: 0.3rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--admin-border-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--admin-brown-dark);
+}
+
+.sl-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sl-section-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.sl-notes-bar {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.sl-notes-input {
+  flex: 1 1 240px;
+}
+
+/* =========================================================
+   FORMULARIO DE VENTA ADMINISTRATIVA Y DEVOLUCIÓN
+   ========================================================= */
+
+.sl-form-block {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sl-cart-add-row {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.sl-pay-row {
+  display: grid;
+  grid-template-columns: 1.2fr 125px 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sl-return-item-row {
+  display: grid;
+  grid-template-columns: 1.6fr 95px 155px 100px;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+  background: var(--admin-bg);
+}
+
+.sl-inline-pm-form {
+  display: grid;
+  grid-template-columns: 120px 1fr 180px auto;
+  gap: 0.6rem;
+  align-items: end;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  margin-bottom: 1rem;
+}
+
+/* =========================================================
+   COMPROBANTE IMPRIMIBLE (TICKET / FACTURA)
+   ========================================================= */
+
+.sl-print-sheet {
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 6px;
+  padding: 1.25rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sl-print-brand {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--admin-border-strong);
+}
+
+.sl-print-brand h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  color: var(--admin-espresso);
+}
+
+.sl-print-doc-meta {
+  text-align: right;
+  font-size: 0.82rem;
+}
+
+.sl-print-doc-meta strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--admin-brown-dark);
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 900px) {
+  .sl-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-pay-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sl-return-item-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sl-inline-pm-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sl-cart-add-row,
+  .sl-pay-row,
+  .sl-return-item-row,
+  .sl-inline-pm-form {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-print-brand {
+    flex-direction: column;
+  }
+
+  .sl-print-doc-meta {
+    text-align: left;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .sl-print-sheet,
+  .sl-print-sheet * {
+    visibility: visible;
+  }
+
+  .sl-print-sheet {
+    position: fixed;
+    inset: 0;
+    border: none;
+    padding: 1rem;
+    z-index: 9999;
+  }
+}

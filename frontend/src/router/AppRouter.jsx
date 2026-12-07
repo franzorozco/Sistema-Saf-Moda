@@ -12,8 +12,13 @@ import AttributesPage from '../pages/ADMIN/Catalog/AttributesPage';
 import UsersPage from '../pages/ADMIN/Users/UsersPage';
 import EmployeesPage from '../pages/ADMIN/Employees/EmployeesPage';
 import CustomersPage from '../pages/ADMIN/Customers/CustomersPage';
+import DiscountsPage from '../pages/ADMIN/Discounts/DiscountsPage';
+import FinancePage from '../pages/ADMIN/Finance/FinancePage';
 import InventoryPage from '../pages/ADMIN/Inventory/InventoryPage';
+import LayawaysPage from '../pages/ADMIN/Layaways/LayawaysPage';
 import PurchasesPage from '../pages/ADMIN/Purchases/PurchasesPage';
+import SalesPage from '../pages/ADMIN/Sales/SalesPage';
+import BranchesPage from '../pages/ADMIN/Branches/BranchesPage';
 import PosHubPage from '../pages/POS/PosHubPage';
 import PosPage from '../pages/POS/PointOfSale/PosPage';
 import PosInventoryPage from '../pages/POS/Inventory/PosInventoryPage';
@@ -153,8 +158,13 @@ export default function AppRouter() {
     'admin.attributes',
     'admin.inventory',
     'admin.purchases',
+    'admin.sales',
+    'admin.layaways',
     'admin.customers',
+    'admin.discounts',
+    'admin.finances',
     'admin.employees',
+    'admin.branches',
     'admin.users',
     'admin.reports',
   ];
@@ -167,8 +177,13 @@ export default function AppRouter() {
       {route === 'admin.attributes' && <AttributesPage />}
       {route === 'admin.inventory' && <InventoryPage />}
       {route === 'admin.purchases' && <PurchasesPage />}
+      {route === 'admin.sales' && <SalesPage />}
+      {route === 'admin.layaways' && <LayawaysPage />}
       {route === 'admin.customers' && <CustomersPage />}
+      {route === 'admin.discounts' && <DiscountsPage />}
+      {route === 'admin.finances' && <FinancePage />}
       {route === 'admin.employees' && <EmployeesPage />}
+      {route === 'admin.branches' && <BranchesPage />}
       {route === 'admin.users' && <UsersPage />}
       {route === 'admin.reports' && <ReportsPage />}
       {!adminHandled.includes(route) && (

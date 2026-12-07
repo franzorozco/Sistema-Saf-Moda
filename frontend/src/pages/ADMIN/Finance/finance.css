@@ -1,0 +1,343 @@
+/* =========================================================
+   SAF MODA — MÓDULO DE FINANZAS, TESORERÍA Y CONCILIACIÓN
+   ========================================================= */
+
+.fn-date-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+  background: var(--admin-surface-soft);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.fn-date-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.fn-date-presets {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.fn-preset-btn {
+  padding: 0.36rem 0.72rem;
+  border-radius: 4px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-bg);
+  color: var(--admin-espresso);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.fn-preset-btn:hover {
+  border-color: var(--admin-brown-dark);
+}
+
+.fn-preset-btn.is-active {
+  background: var(--admin-brown-dark);
+  border-color: var(--admin-brown-dark);
+  color: #ffffff;
+}
+
+/* Nota contable explicativa sobre separación Gift Card */
+.fn-accounting-note {
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(92, 64, 51, 0.25);
+  background: var(--admin-brown-soft);
+  color: var(--admin-espresso);
+  font-size: 0.81rem;
+  line-height: 1.48;
+  margin-bottom: 1rem;
+}
+
+.fn-accounting-note strong {
+  color: var(--admin-brown-dark);
+}
+
+/* Grid de Estados Financieros (P&L vs Tesorería) */
+.fn-statement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.fn-statement-card {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fn-statement-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--admin-border);
+  margin-bottom: 0.2rem;
+}
+
+.fn-statement-head h3 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--admin-espresso);
+}
+
+.fn-stmt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.83rem;
+  padding: 0.22rem 0;
+  color: var(--admin-espresso);
+}
+
+.fn-stmt-row.is-sub {
+  padding-left: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--admin-muted);
+}
+
+.fn-stmt-row.is-divider {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--admin-border);
+  font-weight: 600;
+}
+
+.fn-stmt-row.is-total {
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 5px;
+  background: var(--admin-surface-soft);
+  border: 1px solid var(--admin-border-strong);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.fn-stmt-row.is-highlight {
+  padding: 0.35rem 0.65rem;
+  border-radius: 4px;
+  background: rgba(186, 118, 22, 0.1);
+  border: 1px dashed rgba(186, 118, 22, 0.35);
+  font-weight: 600;
+}
+
+.fn-amt-pos {
+  color: #1f6b3e;
+  font-weight: 600;
+}
+
+.fn-amt-neg {
+  color: var(--admin-danger);
+  font-weight: 600;
+}
+
+.fn-amt-info {
+  color: #8a560e;
+  font-weight: 600;
+}
+
+/* Badges de movimientos */
+.fn-badge-in {
+  background: rgba(37, 132, 74, 0.12);
+  color: #1f6b3e;
+}
+
+.fn-badge-out {
+  background: rgba(158, 59, 51, 0.12);
+  color: var(--admin-danger);
+}
+
+.fn-badge-gc {
+  background: rgba(186, 118, 22, 0.14);
+  color: #8a560e;
+}
+
+.fn-badge-info {
+  background: rgba(92, 64, 51, 0.12);
+  color: var(--admin-muted);
+}
+
+/* Pasivos y métricas secundarias */
+.fn-liabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.fn-liability-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 6px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fn-liability-card span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--admin-muted);
+}
+
+.fn-liability-card strong {
+  font-size: 1.15rem;
+  color: var(--admin-espresso);
+}
+
+/* Barra nativa <progress> */
+.fn-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.fn-progress::-webkit-progress-bar {
+  background: var(--admin-surface);
+}
+
+.fn-progress::-webkit-progress-value {
+  background: var(--admin-brown-dark);
+}
+
+.fn-progress::-moz-progress-bar {
+  background: var(--admin-brown-dark);
+}
+
+.fn-cat-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.fn-cat-item {
+  padding: 0.7rem 0.85rem;
+  border-radius: 5px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fn-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+/* Modal de categorías de gasto */
+.fn-cat-inline-form {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+/* Paneles apilados con espacio */
+.fn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.fn-panel-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.fn-panel-subhead h3 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--admin-espresso);
+}
+
+/* Skeletons */
+.fn-skeleton-kpi {
+  height: 84px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: fn-shimmer 1.35s infinite linear;
+}
+
+.fn-skeleton-row {
+  height: 44px;
+  border-radius: 5px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: fn-shimmer 1.35s infinite linear;
+}
+
+@keyframes fn-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 960px) {
+  .fn-statement-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fn-liabilities-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fn-liabilities-grid,
+  .fn-cat-inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .fn-date-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

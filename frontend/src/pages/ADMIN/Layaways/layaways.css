@@ -1,0 +1,392 @@
+/* =========================================================
+   SAF MODA — APARTADOS Y GIFT CARDS
+   ========================================================= */
+
+/* Barra nativa <progress> estilizada (cero estilos inline) */
+.lw-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.lw-progress::-webkit-progress-bar {
+  background: var(--admin-surface);
+  border-radius: 999px;
+}
+
+.lw-progress::-webkit-progress-value {
+  background: var(--admin-brown-dark);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.lw-progress::-moz-progress-bar {
+  background: var(--admin-brown-dark);
+  border-radius: 999px;
+}
+
+.lw-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 130px;
+}
+
+.lw-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--admin-muted);
+}
+
+/* Badges de estado */
+.lw-badge-active {
+  background: rgba(186, 118, 22, 0.14);
+  color: #8a560e;
+}
+
+.lw-badge-completed {
+  background: rgba(37, 132, 74, 0.12);
+  color: #1f6b3e;
+}
+
+.lw-badge-expired,
+.lw-badge-cancelled {
+  background: rgba(158, 59, 51, 0.12);
+  color: var(--admin-danger);
+}
+
+.lw-badge-depleted {
+  background: rgba(92, 64, 51, 0.12);
+  color: var(--admin-muted);
+}
+
+/* Banner alerta vencidos */
+.lw-overdue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(158, 59, 51, 0.35);
+  background: rgba(158, 59, 51, 0.08);
+  color: var(--admin-danger);
+  font-size: 0.84rem;
+  margin-bottom: 1rem;
+}
+
+/* Código copiable */
+.lw-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 4px;
+  border: 1px dashed var(--admin-brown-dark);
+  background: var(--admin-surface-soft);
+  color: var(--admin-espresso);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.lw-code-copy:hover {
+  background: var(--admin-brown-soft);
+}
+
+.lw-copied-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #1f6b3e;
+  margin-left: 0.35rem;
+}
+
+/* Secciones de formularios y detalle */
+.lw-form-block {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lw-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.lw-section-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.lw-cart-add-row {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.lw-pay-row {
+  display: grid;
+  grid-template-columns: 1.2fr 125px 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.lw-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.lw-detail-box {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: var(--admin-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.81rem;
+}
+
+.lw-detail-box h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-brown-dark);
+}
+
+.lw-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+/* =========================================================
+   TARJETA VISUAL DE REGALO SAF MODA (GIFT CARD)
+   ========================================================= */
+
+.gc-visual-card {
+  position: relative;
+  padding: 1.45rem 1.6rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2f2019 0%, #5c4033 58%, #85624f 100%);
+  color: #f9f3eb;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 32px rgba(47, 32, 25, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.gc-visual-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gc-visual-brand {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.gc-visual-sub {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.gc-visual-balance {
+  text-align: right;
+}
+
+.gc-visual-balance span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.78;
+}
+
+.gc-visual-balance strong {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #f4dec2;
+}
+
+.gc-visual-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.gc-visual-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.gc-visual-meta {
+  font-size: 0.76rem;
+  opacity: 0.85;
+  text-align: right;
+}
+
+.gc-adjust-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 120px auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.gc-batch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* Imprimible */
+.lw-print-sheet {
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 6px;
+  padding: 1.25rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.lw-print-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--admin-border-strong);
+}
+
+.lw-print-head h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.55rem;
+  letter-spacing: 0.1em;
+}
+
+/* Skeletons */
+.lw-skeleton-kpi {
+  height: 84px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: lw-shimmer 1.35s infinite linear;
+}
+
+.lw-skeleton-row {
+  height: 44px;
+  border-radius: 5px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, #f3ebe1 25%, #fbf7f2 50%, #f3ebe1 75%);
+  background-size: 200% 100%;
+  animation: lw-shimmer 1.35s infinite linear;
+}
+
+@keyframes lw-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 900px) {
+  .lw-detail-grid,
+  .lw-action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lw-pay-row,
+  .gc-adjust-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .lw-cart-add-row,
+  .lw-pay-row,
+  .gc-adjust-row {
+    grid-template-columns: 1fr;
+  }
+
+  .lw-print-head,
+  .gc-visual-top {
+    flex-direction: column;
+  }
+
+  .gc-visual-balance,
+  .gc-visual-meta {
+    text-align: left;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .lw-print-sheet,
+  .lw-print-sheet *,
+  .gc-visual-card,
+  .gc-visual-card * {
+    visibility: visible;
+  }
+
+  .lw-print-sheet,
+  .gc-visual-card {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: 1rem;
+    z-index: 9999;
+  }
+}
