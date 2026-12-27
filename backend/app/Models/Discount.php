@@ -122,6 +122,21 @@ class Discount extends Model
 					->withPivot('id', 'customer_tier');
 	}
 
+	public function discount_customers()
+	{
+		return $this->hasMany(DiscountCustomer::class);
+	}
+
+	public function discount_branches()
+	{
+		return $this->hasMany(DiscountBranch::class);
+	}
+
+	public function discount_employees()
+	{
+		return $this->hasMany(DiscountEmployee::class);
+	}
+
 	public function employees()
 	{
 		return $this->belongsToMany(Employee::class, 'discount_employees');
@@ -130,6 +145,11 @@ class Discount extends Model
 	public function discount_targets()
 	{
 		return $this->hasMany(DiscountTarget::class);
+	}
+
+	public function sale_discounts()
+	{
+		return $this->hasMany(SaleDiscount::class);
 	}
 
 	public function sales()

@@ -54,6 +54,7 @@ const NAV_GROUPS = [
 
 export default function AdminLayout({ children, currentRoute, onNavigate }) {
   const { logout } = useAuthWrapper();
+  const { settings } = useSettings();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -82,8 +83,8 @@ export default function AdminLayout({ children, currentRoute, onNavigate }) {
         <div>
           <div className="admin-sidebar-top">
             <div className="admin-brand">
-              <h2 className="admin-brand-title">SAF MODA</h2>
-              <span className="admin-brand-sub">Administración</span>
+              <h2 className="admin-brand-title">{settings.store_name || 'SAF MODA'}</h2>
+              <span className="admin-brand-sub">{settings.store_tagline || 'Administración'}</span>
             </div>
             <button
               type="button"
@@ -141,7 +142,7 @@ export default function AdminLayout({ children, currentRoute, onNavigate }) {
 
       <div>
         <div className="admin-mobile-bar">
-          <strong className="admin-brand-title">SAF MODA</strong>
+          <strong className="admin-brand-title">{settings.store_name || 'SAF MODA'}</strong>
           <button
             type="button"
             className="admin-collapse-btn"
@@ -174,6 +175,7 @@ export default function AdminLayout({ children, currentRoute, onNavigate }) {
 }
 
 import { useAuth } from '../context/AuthContext';
+import { useSettings } from '../context/SettingsContext';
 function useAuthWrapper() {
   return useAuth();
 }

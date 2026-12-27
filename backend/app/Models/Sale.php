@@ -130,6 +130,11 @@ class Sale extends Model
 					->withPivot('id', 'sale_item_id', 'coupon_id', 'discount_name_snapshot', 'discount_type', 'discount_value', 'applied_amount');
 	}
 
+	public function sale_discounts()
+	{
+		return $this->hasMany(SaleDiscount::class);
+	}
+
 	public function coupon_redemptions()
 	{
 		return $this->hasMany(CouponRedemption::class);

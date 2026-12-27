@@ -1,22 +1,31 @@
 <?php
 
 use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\Admin\EmployeeCommissionController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\EmployeeShiftController;
+use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\GiftCardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\InventoryCountController;
+use App\Http\Controllers\Admin\InvoiceController;
+use App\Http\Controllers\Admin\LayawayController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SaleController;
 use App\Http\Controllers\Admin\SeasonController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SizeGuideController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
@@ -106,8 +115,17 @@ Route::put('/inventory-counts/{id}/items', [InventoryCountController::class, 'up
 Route::post('/inventory-counts/{id}/approve', [InventoryCountController::class, 'approve'])->name('inventory-counts.approve');
 Route::post('/inventory-counts/{id}/cancel', [InventoryCountController::class, 'cancel'])->name('inventory-counts.cancel');
 
-Route::post('/branches', [WarehouseTransferController::class, 'storeBranch'])->name('branches.store');
-Route::put('/branches/{id}', [WarehouseTransferController::class, 'updateBranch'])->name('branches.update');
+Route::get('/branches/meta', [BranchController::class, 'meta'])->name('branches.meta');
+Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
+Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+Route::get('/branches/{id}', [BranchController::class, 'show'])->name('branches.show');
+Route::put('/branches/{id}', [BranchController::class, 'update'])->name('branches.update');
+Route::put('/branches/{id}/toggle', [BranchController::class, 'toggleActive'])->name('branches.toggle');
+Route::put('/branches/{id}/set-main', [BranchController::class, 'setMain'])->name('branches.set-main');
+Route::delete('/branches/{id}', [BranchController::class, 'destroy'])->name('branches.destroy');
+Route::post('/branches/{id}/restore', [BranchController::class, 'restore'])->name('branches.restore');
+Route::post('/branches/{id}/prices', [BranchController::class, 'upsertVariantPrice'])->name('branches.prices.upsert');
+Route::delete('/branches/{id}/prices/{variantId}', [BranchController::class, 'destroyVariantPrice'])->name('branches.prices.destroy');
 
 Route::get('/warehouses', [WarehouseTransferController::class, 'indexWarehouses'])->name('warehouses.index');
 Route::post('/warehouses', [WarehouseTransferController::class, 'storeWarehouse'])->name('warehouses.store');
@@ -136,7 +154,81 @@ Route::post('/purchases/{id}/attachments', [PurchaseOrderController::class, 'upl
 Route::delete('/purchase-attachments/{attachmentId}', [PurchaseOrderController::class, 'deleteAttachment'])->name('purchase-attachments.destroy');
 Route::post('/purchase-items/{itemId}/link-variant', [PurchaseOrderController::class, 'linkItemToVariant'])->name('purchase-items.link-variant');
 
+Route::get('/discounts/meta', [DiscountController::class, 'meta'])->name('discounts.meta');
+Route::get('/discounts/history', [DiscountController::class, 'history'])->name('discounts.history');
+Route::post('/discounts/simulate', [DiscountController::class, 'simulate'])->name('discounts.simulate');
+Route::apiResource('discounts', DiscountController::class);
+Route::put('/discounts/{id}/toggle', [DiscountController::class, 'toggleActive'])->name('discounts.toggle');
+Route::post('/discounts/{id}/duplicate', [DiscountController::class, 'duplicate'])->name('discounts.duplicate');
+Route::post('/discounts/{id}/restore', [DiscountController::class, 'restore'])->name('discounts.restore');
+Route::delete('/discounts/{id}/force', [DiscountController::class, 'forceDestroy'])->name('discounts.force-destroy');
+
+Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
+Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
+Route::post('/coupons/batch', [CouponController::class, 'storeBatch'])->name('coupons.batch');
+Route::put('/coupons/{id}', [CouponController::class, 'update'])->name('coupons.update');
+Route::put('/coupons/{id}/toggle', [CouponController::class, 'toggleActive'])->name('coupons.toggle');
+Route::delete('/coupons/{id}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+
 Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
     Route::get('/inventory', [ReportController::class, 'inventory'])->name('inventory');
+});
+
+Route::get('/layaways/meta', [LayawayController::class, 'meta'])->name('layaways.meta');
+Route::post('/layaways/expire-overdue', [LayawayController::class, 'expireOverdue'])->name('layaways.expire-overdue');
+Route::get('/layaways', [LayawayController::class, 'index'])->name('layaways.index');
+Route::post('/layaways', [LayawayController::class, 'store'])->name('layaways.store');
+Route::get('/layaways/{id}', [LayawayController::class, 'show'])->name('layaways.show');
+Route::post('/layaways/{id}/payments', [LayawayController::class, 'addPayment'])->name('layaways.payments');
+Route::put('/layaways/{id}/extend', [LayawayController::class, 'extend'])->name('layaways.extend');
+Route::post('/layaways/{id}/cancel', [LayawayController::class, 'cancel'])->name('layaways.cancel');
+
+Route::get('/gift-cards', [GiftCardController::class, 'index'])->name('gift-cards.index');
+Route::get('/gift-cards/lookup/{code}', [GiftCardController::class, 'lookup'])->name('gift-cards.lookup');
+Route::post('/gift-cards', [GiftCardController::class, 'store'])->name('gift-cards.store');
+Route::post('/gift-cards/batch', [GiftCardController::class, 'storeBatch'])->name('gift-cards.batch');
+Route::get('/gift-cards/{id}', [GiftCardController::class, 'show'])->name('gift-cards.show');
+Route::post('/gift-cards/{id}/adjust', [GiftCardController::class, 'adjustBalance'])->name('gift-cards.adjust');
+Route::put('/gift-cards/{id}/status', [GiftCardController::class, 'updateStatus'])->name('gift-cards.status');
+
+Route::get('/sales/meta', [SaleController::class, 'meta'])->name('sales.meta');
+Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
+Route::get('/sales/{id}', [SaleController::class, 'show'])->name('sales.show');
+Route::post('/sales/{id}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
+Route::post('/sales/{id}/returns', [SaleController::class, 'storeReturn'])->name('sales.returns.store');
+Route::post('/sales/{saleId}/invoice', [InvoiceController::class, 'issueForSale'])->name('sales.invoice.issue');
+
+Route::get('/sale-returns', [SaleController::class, 'returnsIndex'])->name('sale-returns.index');
+
+Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+Route::post('/invoices/{id}/void', [InvoiceController::class, 'void'])->name('invoices.void');
+
+Route::get('/settings/public', [SettingsController::class, 'publicConfig'])->name('settings.public');
+Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+Route::delete('/settings/override/{key}', [SettingsController::class, 'resetOverride'])->name('settings.override.reset');
+Route::post('/settings/payment-methods', [SettingsController::class, 'storePaymentMethod'])->name('settings.payment-methods.store');
+Route::put('/settings/payment-methods/{id}/toggle', [SettingsController::class, 'togglePaymentMethod'])->name('settings.payment-methods.toggle');
+
+Route::prefix('finances')->name('finances.')->group(function () {
+    Route::get('/meta', [FinanceController::class, 'meta'])->name('meta');
+    Route::get('/overview', [FinanceController::class, 'overview'])->name('overview');
+
+    Route::get('/cash-registers', [FinanceController::class, 'listCashRegisters'])->name('cash-registers.index');
+    Route::post('/cash-registers', [FinanceController::class, 'storeCashRegister'])->name('cash-registers.store');
+    Route::put('/cash-registers/{id}/toggle', [FinanceController::class, 'toggleCashRegister'])->name('cash-registers.toggle');
+
+    Route::get('/sessions', [FinanceController::class, 'listSessions'])->name('sessions.index');
+    Route::post('/sessions/open', [FinanceController::class, 'openSession'])->name('sessions.open');
+    Route::get('/sessions/{id}', [FinanceController::class, 'showSession'])->name('sessions.show');
+    Route::post('/sessions/{id}/close', [FinanceController::class, 'closeSession'])->name('sessions.close');
+
+    Route::get('/expenses', [FinanceController::class, 'listExpenses'])->name('expenses.index');
+    Route::post('/expenses', [FinanceController::class, 'storeExpense'])->name('expenses.store');
+    Route::put('/expenses/{id}', [FinanceController::class, 'updateExpense'])->name('expenses.update');
+    Route::delete('/expenses/{id}', [FinanceController::class, 'destroyExpense'])->name('expenses.destroy');
+
+    Route::post('/expense-categories', [FinanceController::class, 'storeExpenseCategory'])->name('expense-categories.store');
+    Route::put('/expense-categories/{id}/toggle', [FinanceController::class, 'toggleExpenseCategory'])->name('expense-categories.toggle');
 });

@@ -7,13 +7,19 @@ import ShopLayout from '../layouts/ShopLayout';
 import DashboardPage from '../pages/ADMIN/Dashboard/DashboardPage';
 import ProductsPage from '../pages/ADMIN/Products/ProductsPage';
 import ReportsPage from '../pages/ADMIN/Reports/ReportsPage';
+import SettingsPage from '../pages/ADMIN/Settings/SettingsPage';
 import CategoriesPage from '../pages/ADMIN/Catalog/CategoriesPage';
 import AttributesPage from '../pages/ADMIN/Catalog/AttributesPage';
+import BranchesPage from '../pages/ADMIN/Branches/BranchesPage';
 import UsersPage from '../pages/ADMIN/Users/UsersPage';
 import EmployeesPage from '../pages/ADMIN/Employees/EmployeesPage';
+import FinancesPage from '../pages/ADMIN/Finances/FinancesPage';
 import CustomersPage from '../pages/ADMIN/Customers/CustomersPage';
+import DiscountsPage from '../pages/ADMIN/Discounts/DiscountsPage';
 import InventoryPage from '../pages/ADMIN/Inventory/InventoryPage';
+import LayawaysPage from '../pages/ADMIN/Layaways/LayawaysPage';
 import PurchasesPage from '../pages/ADMIN/Purchases/PurchasesPage';
+import SalesPage from '../pages/ADMIN/Sales/SalesPage';
 import PosHubPage from '../pages/POS/PosHubPage';
 import PosPage from '../pages/POS/PointOfSale/PosPage';
 import PosInventoryPage from '../pages/POS/Inventory/PosInventoryPage';
@@ -153,10 +159,16 @@ export default function AppRouter() {
     'admin.attributes',
     'admin.inventory',
     'admin.purchases',
+    'admin.sales',
+    'admin.layaways',
     'admin.customers',
+    'admin.discounts',
+    'admin.finances',
     'admin.employees',
+    'admin.branches',
     'admin.users',
     'admin.reports',
+    'admin.settings',
   ];
 
   return (
@@ -167,10 +179,16 @@ export default function AppRouter() {
       {route === 'admin.attributes' && <AttributesPage />}
       {route === 'admin.inventory' && <InventoryPage />}
       {route === 'admin.purchases' && <PurchasesPage />}
+      {route === 'admin.sales' && <SalesPage onNavigate={navigate} />}
+      {route === 'admin.layaways' && <LayawaysPage />}
       {route === 'admin.customers' && <CustomersPage />}
+      {route === 'admin.discounts' && <DiscountsPage />}
+      {route === 'admin.finances' && <FinancesPage />}
       {route === 'admin.employees' && <EmployeesPage />}
+      {route === 'admin.branches' && <BranchesPage />}
       {route === 'admin.users' && <UsersPage />}
       {route === 'admin.reports' && <ReportsPage />}
+      {route === 'admin.settings' && <SettingsPage />}
       {!adminHandled.includes(route) && (
         <section className="admin-panel">
           <div className="admin-panel-header">

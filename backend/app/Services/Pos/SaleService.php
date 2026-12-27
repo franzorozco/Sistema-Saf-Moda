@@ -4,18 +4,24 @@ namespace App\Services\Pos;
 
 use App\Models\AuditLog;
 use App\Models\CashRegisterSession;
+use App\Models\Coupon;
+use App\Models\CouponRedemption;
 use App\Models\Customer;
+use App\Models\Discount;
 use App\Models\Employee;
 use App\Models\EmployeeCommission;
 use App\Models\Inventory;
+use App\Models\Invoice;
 use App\Models\LoyaltyTransaction;
 use App\Models\PaymentMethod;
 use App\Models\ProductVariant;
 use App\Models\Sale;
+use App\Models\SaleDiscount;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\Warehouse;
 use App\Services\Admin\InventoryService;
+use App\Services\Admin\SystemSettingsService;
 use App\Support\CodeGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,7 +29,8 @@ use Illuminate\Validation\ValidationException;
 class SaleService
 {
     public function __construct(
-        private readonly InventoryService $inventoryService
+        private readonly InventoryService $inventoryService,
+        private readonly SystemSettingsService $settingsService
     ) {
     }
 
@@ -36,6 +43,15 @@ class SaleService
         $warehouse = Warehouse::findOrFail((int) $payload['warehouse_id']);
         $branchId = (int) ($payload['branch_id'] ?? $warehouse->branch_id);
 
+        $defaultCustomerName = (string) $this->settingsService->get('default_customer_name', $branchId, 'SIN NOMBRE');
+        $defaultCurrency = (string) $this->settingsService->get('default_currency', $branchId, 'BOB');
+        $requireOpenRegister = (bool) $this->settingsService->get('require_open_cash_register', $branchId, false);
+        $autoIssueReceipt = (bool) $this->settingsService->get('auto_issue_receipt', $branchId, false);
+        $defaultReceiptSeries = (string) $this->settingsService->get('default_receipt_series', $branchId, 'REC');
+        $loyaltyEnabled = (bool) $this->settingsService->get('loyalty_enabled', $branchId, true);
+        $amountPerPoint = max(0.01, (float) $this->settingsService->get('loyalty_amount_per_point', $branchId, 10));
+        $autoCommissions = (bool) $this->settingsService->get('auto_calculate_commissions', $branchId, true);
+
         $customer = !empty($payload['customer_id'])
             ? Customer::with('person:id,first_name,last_name,document_number')->findOrFail((int) $payload['customer_id'])
             : null;
@@ -44,7 +60,7 @@ class SaleService
             ? trim((string) $payload['customer_name_snapshot'])
             : ($customer
                 ? trim(($customer->person?->first_name ?? '') . ' ' . ($customer->person?->last_name ?? ''))
-                : 'SIN NOMBRE');
+                : $defaultCustomerName);
 
         $customerTaxId = !empty($payload['customer_tax_id_snapshot'])
             ? trim((string) $payload['customer_tax_id_snapshot'])
@@ -60,6 +76,13 @@ class SaleService
             $customerName,
             $customerTaxId,
             $sellerEmployeeId,
+            $defaultCurrency,
+            $requireOpenRegister,
+            $autoIssueReceipt,
+            $defaultReceiptSeries,
+            $loyaltyEnabled,
+            $amountPerPoint,
+            $autoCommissions,
             $userId,
             $ipAddress,
             $userAgent
@@ -68,6 +91,12 @@ class SaleService
                 ->whereHas('cash_register', fn ($q) => $q->where('branch_id', $branchId))
                 ->orderByDesc('id')
                 ->first();
+
+            if ($requireOpenRegister && !$openSession) {
+                throw ValidationException::withMessages([
+                    'cash_register' => ['La configuración exige tener una caja abierta en esta sucursal antes de registrar ventas.'],
+                ]);
+            }
 
             $subtotal = 0.0;
             $itemDiscountSum = 0.0;
@@ -206,7 +235,7 @@ class SaleService
                 'discount_total' => $totalDiscount,
                 'tax_total' => 0.0,
                 'total_amount' => $totalAmount,
-                'currency_code' => 'BOB',
+                'currency_code' => substr(strtoupper($defaultCurrency), 0, 3),
                 'notes' => !empty($payload['notes']) ? trim((string) $payload['notes']) : null,
                 'sold_at' => now(),
             ]);
@@ -249,9 +278,48 @@ class SaleService
                 ]);
             }
 
-            // Puntos de fidelidad (1 punto por cada Bs. 10)
-            if ($customer && $totalAmount >= 10) {
-                $earnedPoints = (int) floor($totalAmount / 10);
+            // Snapshots históricos inmutables de descuentos y redención de cupones (si se enviaron)
+            if (!empty($payload['applied_discounts']) && is_array($payload['applied_discounts'])) {
+                foreach ($payload['applied_discounts'] as $ad) {
+                    $appliedAmt = round(max(0.0, (float) ($ad['applied_amount'] ?? 0)), 2);
+                    if ($appliedAmt <= 0) {
+                        continue;
+                    }
+                    $discId = !empty($ad['discount_id']) ? (int) $ad['discount_id'] : null;
+                    $coupId = !empty($ad['coupon_id']) ? (int) $ad['coupon_id'] : null;
+
+                    SaleDiscount::create([
+                        'sale_id' => $sale->id,
+                        'sale_item_id' => !empty($ad['sale_item_id']) ? (int) $ad['sale_item_id'] : null,
+                        'discount_id' => $discId,
+                        'coupon_id' => $coupId,
+                        'discount_name_snapshot' => mb_substr((string) ($ad['name'] ?? 'Descuento aplicado'), 0, 150),
+                        'discount_type' => (string) ($ad['discount_type'] ?? 'fixed_amount'),
+                        'discount_value' => round((float) ($ad['discount_value'] ?? $appliedAmt), 2),
+                        'applied_amount' => $appliedAmt,
+                    ]);
+
+                    if ($discId) {
+                        Discount::where('id', $discId)->increment('times_used');
+                    }
+
+                    if ($coupId) {
+                        Coupon::where('id', $coupId)->increment('times_used');
+                        CouponRedemption::firstOrCreate(
+                            ['coupon_id' => $coupId, 'sale_id' => $sale->id],
+                            [
+                                'customer_id' => $customer?->id,
+                                'discount_amount' => $appliedAmt,
+                                'redeemed_at' => now(),
+                            ]
+                        );
+                    }
+                }
+            }
+
+            // Puntos de fidelidad configurables desde system_settings
+            if ($loyaltyEnabled && $customer && $totalAmount >= $amountPerPoint) {
+                $earnedPoints = (int) floor($totalAmount / $amountPerPoint);
                 if ($earnedPoints > 0) {
                     $lockedCust = Customer::lockForUpdate()->findOrFail($customer->id);
                     $lockedCust->loyalty_points = (int) $lockedCust->loyalty_points + $earnedPoints;
@@ -267,8 +335,8 @@ class SaleService
                 }
             }
 
-            // Comisión del vendedor si aplica
-            if ($sellerEmployeeId && $totalAmount > 0) {
+            // Comisión del vendedor si está activado en system_settings
+            if ($autoCommissions && $sellerEmployeeId && $totalAmount > 0) {
                 $emp = Employee::find($sellerEmployeeId);
                 if ($emp && (float) $emp->commission_rate > 0) {
                     $commAmt = round($totalAmount * ((float) $emp->commission_rate / 100), 2);
@@ -276,13 +344,39 @@ class SaleService
                         EmployeeCommission::create([
                             'employee_id' => $emp->id,
                             'sale_id' => $sale->id,
-                            'base_amount' => $totalAmount,
+                            'commission_base' => $totalAmount,
                             'commission_rate' => $emp->commission_rate,
                             'commission_amount' => $commAmt,
                             'status' => 'pending',
                         ]);
                     }
                 }
+            }
+
+            // Emisión automática de recibo si está activado en system_settings
+            if ($autoIssueReceipt) {
+                $series = strtoupper(trim($defaultReceiptSeries)) ?: 'REC';
+                $invNumber = CodeGenerator::next(
+                    'invoices',
+                    $series . '-',
+                    6,
+                    'invoice_number',
+                    ['branch_id' => $branchId, 'document_type' => 'receipt']
+                );
+                Invoice::create([
+                    'sale_id' => $sale->id,
+                    'branch_id' => $branchId,
+                    'document_type' => 'receipt',
+                    'invoice_series' => $series,
+                    'invoice_number' => $invNumber,
+                    'customer_tax_id' => $customerTaxId,
+                    'customer_legal_name' => mb_substr($customerName, 0, 200),
+                    'subtotal' => (float) $sale->subtotal,
+                    'tax_amount' => (float) ($sale->tax_total ?? 0),
+                    'total_amount' => (float) $sale->total_amount,
+                    'status' => 'issued',
+                    'issued_at' => now(),
+                ]);
             }
 
             AuditLog::create([
